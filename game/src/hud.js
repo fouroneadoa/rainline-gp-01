@@ -52,7 +52,7 @@ export function drawHUD(ctx, race, scene) {
   drawTopStrip(ctx, race, pos);
   drawVerifyStrip(ctx, race);
   if (scene.name === 'cover') drawTwistBanner(ctx, race);
-  drawMinimapBox(ctx, race, scene.name === 'cover' ? 116 : 72);
+  drawMinimapBox(ctx, race, scene.name === 'cover' ? 172 : 72);
   drawClocks(ctx, race);
   drawCornerTelemetry(ctx, race, nc);
   drawStandings(ctx, race, order, pos);
@@ -82,11 +82,12 @@ function drawVerifyStrip(ctx, race) {
 }
 
 function drawTwistBanner(ctx, race) {
-  panel(ctx, 14, 70, 760, 42, 'rgba(60, 10, 10, 0.85)', 'rgba(255, 90, 60, 0.5)');
+  panel(ctx, 14, 70, 760, 56, 'rgba(60, 10, 10, 0.85)', 'rgba(255, 90, 60, 0.5)');
   value(ctx, 'PUDDLES NEXT LAP: −38 KM/H', 26, 98, 24, '#ffb020');
-  label(ctx, 'STANDING WATER GROWS EACH LAP · HIT IT OVER 140 KM/H AND IT TAKES 38 KM/H', 500, 96, 11, '#ffc46b');
-  value(ctx, 'BRAKED EARLY +24 GRIP', 800, 98, 24, '#7fe0a0');
-  label(ctx, 'BRAKE EARLY TO SAVE TYRES · SPEND GRIP TO PASS · THE RAIN TAKES THE LINE EACH LAP', 800, 112, 10, '#9fd8ae');
+  label(ctx, 'STANDING WATER GROWS EACH LAP · HIT IT OVER 140 KM/H AND IT TAKES 38 KM/H', 26, 118, 10, '#ffc46b');
+  panel(ctx, 14, 132, 760, 30, 'rgba(8, 40, 16, 0.85)', 'rgba(90, 220, 130, 0.5)');
+  value(ctx, 'BRAKED EARLY +24 GRIP', 26, 153, 17, '#7fe0a0');
+  label(ctx, 'BRAKE EARLY TO SAVE TYRES · SPEND GRIP TO PASS · THE RAIN TAKES THE LINE EACH LAP', 300, 153, 10, '#9fd8ae');
 }
 
 function drawMinimapBox(ctx, race, y) {
@@ -97,7 +98,7 @@ function drawMinimapBox(ctx, race, y) {
 
 function drawClocks(ctx, race) {
   const p = race.player;
-  panel(ctx, 950, 70, 316, 96);
+  panel(ctx, 950, 70, 316, 116);
   label(ctx, 'RACE', 964, 90, 11);
   value(ctx, formatTime(race.raceTime), 964, 112, 20, '#ffffff');
   label(ctx, 'LAP', 1090, 90, 11);
@@ -106,25 +107,25 @@ function drawClocks(ctx, race) {
   value(ctx, formatTime(race.bestLap), 964, 156, 16, '#7fe0a0');
   label(ctx, 'LAST LAP', 1090, 136, 11);
   value(ctx, formatTime(race.lastLap), 1090, 156, 16, '#ffffff');
-  label(ctx, `PIT WINDOW ${Math.ceil(race.pitWindow)} S`, 1200, 156, 11, race.pitWindow < 10 ? '#ff5a4e' : '#ffd60a', 'right');
+  label(ctx, `PIT WINDOW CLOSES IN ${Math.ceil(race.pitWindow)} S`, 964, 178, 11, race.pitWindow < 10 ? '#ff5a4e' : '#ffd60a');
 }
 
 function drawCornerTelemetry(ctx, race, nc) {
   if (!nc) return;
   const p = race.player;
-  panel(ctx, 950, 176, 316, 108);
-  label(ctx, 'NEXT CORNER', 964, 196, 11);
-  value(ctx, nc.corner.name, 964, 218, 17, '#ffd60a');
-  label(ctx, `BRAKED ${nc.corner.brakeM} M  ·  EXIT ${nc.corner.exitKmh} KM/H`, 964, 240, 13, '#ffffff');
-  label(ctx, `DIST ${Math.round(nc.distM)} M  ·  ${p.clean ? 'CLEAN ✓' : 'DIRTY — SPUN ONCE'}`, 964, 262, 12, p.clean ? '#7fe0a0' : '#ff5a4e');
-  label(ctx, 'BRAKE 100 M — PINEWOOD BOARD: BRAKE AT THE 100 M MARK', 964, 278, 10, '#9fc6e8');
+  panel(ctx, 950, 196, 316, 108);
+  label(ctx, 'NEXT CORNER', 964, 216, 11);
+  value(ctx, nc.corner.name, 964, 238, 17, '#ffd60a');
+  label(ctx, `BRAKED ${nc.corner.brakeM} M  ·  EXIT ${nc.corner.exitKmh} KM/H`, 964, 260, 13, '#ffffff');
+  label(ctx, `DIST ${Math.round(nc.distM)} M  ·  ${p.clean ? 'CLEAN ✓' : `AQUAPLANED ×${race.aquaplanes}`}`, 964, 282, 12, p.clean ? '#7fe0a0' : '#ff5a4e');
+  label(ctx, 'BRAKE 100 M — PINEWOOD BOARD: BRAKE AT THE 100 M MARK', 964, 298, 10, '#9fc6e8');
 }
 
 function drawStandings(ctx, race, order, pos) {
-  panel(ctx, 14, 452, 360, 218);
-  label(ctx, 'LIVE STANDINGS — GAPS TO 0.01 S', 26, 472, 11);
+  panel(ctx, 14, 440, 360, 236);
+  label(ctx, 'LIVE STANDINGS — GAPS TO 0.01 S', 26, 460, 11);
   order.forEach((car, i) => {
-    const y = 494 + i * 20;
+    const y = 482 + i * 19;
     const isYou = car.def.player;
     const gap = i === 0 ? 'LEAD' : formatGap((race.progressOf(order[0]) - race.progressOf(car)) / Math.max(car.v, 8));
     ctx.fillStyle = isYou ? 'rgba(25, 194, 255, 0.25)' : 'transparent';
@@ -134,12 +135,14 @@ function drawStandings(ctx, race, order, pos) {
     label(ctx, `#${car.num} · ${car.def.car}`, 150, y, 11, '#9fc6e8');
     value(ctx, gap, 366, y, 13, '#ffffff', 'right');
   });
-  // Rival card: the car ahead, what it does next, and how to beat it.
+  // Rival card: the car ahead — or, when you lead, the car hunting you — what
+  // it does next, and how to beat it.
   const gaps = race.gaps();
-  const foe = gaps.ahead || order[0];
+  const foe = gaps.ahead || gaps.behind || order[0];
   const card = rivalCard(foe.def.name);
-  label(ctx, 'RIVAL CARD', 26, 648, 11, '#ffd60a');
-  value(ctx, `${foe.def.name}  ·  NEXT: ${card.temper}  →  ${card.tip}`, 26, 664, 12, '#ffffff');
+  label(ctx, 'RIVAL CARD', 26, 640, 11, '#ffd60a');
+  value(ctx, `${foe.def.name} · NEXT: ${card.temper}`, 26, 657, 12, '#ffffff');
+  label(ctx, `→ ${card.tip}`, 26, 672, 11, '#ffd60a');
 }
 
 function drawSpeedCluster(ctx, race, kmh) {
@@ -232,13 +235,14 @@ export function drawReceipt(ctx, race) {
   label(ctx, 'TOP 10 LAPS', 620, 258, 12, '#19c2ff');
   r.top10.forEach((row, i) => {
     const y = 284 + i * 24;
-    value(ctx, `${i + 1}. ${row.name}${row.you ? ' (YOU)' : ''}`, 620, y, 13, row.you ? '#19c2ff' : '#ffffff');
+    const name = row.you ? 'YOU' : row.name;
+    value(ctx, `${i + 1}. ${name}`, 620, y, 13, row.you ? '#19c2ff' : '#ffffff');
     value(ctx, formatTime(row.time), 1010, y, 13, row.you ? '#19c2ff' : '#ffffff', 'right');
   });
   // Cup standings: you won the race, you sit 2nd in the cup.
   label(ctx, 'CUP STANDINGS AFTER RACE 2 OF 4', 240, 524, 12, '#19c2ff');
   r.cup.forEach((row, i) => {
-    const y = 550 + i * 22;
+    const y = 546 + i * 20;
     value(ctx, `${i + 1}. ${row.name}`, 240, y, 14, row.name === 'YOU' ? '#19c2ff' : '#ffffff');
     value(ctx, `${row.pts} PTS`, 560, y, 14, '#ffffff', 'right');
   });

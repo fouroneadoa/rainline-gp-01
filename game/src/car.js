@@ -2,18 +2,18 @@
 // 18-car garage the cover counts. Each car is a different silhouette and colour
 // on track and a different trade-off on paper: top speed, grip, tyre life, wade.
 
-// The 8 cars that race. Skill 1.00 is the limit; the player sits at 1.005 —
-// the driver who brakes latest and lives on the limit — so the race is a
-// comeback from the back of the grid against MARA VOSS on pole.
+// The 8 cars that race. Skill 1.00 is the limit; the player sits at 1.035 —
+// the driver who brakes latest and carries 3.5% more speed through the bends —
+// so the race is a comeback from the back of the grid against MARA VOSS.
 export const GRID_CARS = [
-  { name: 'YOU', car: 'STORMCELL 7', num: 7, color: '#19c2ff', skill: 1.005, topKmh: 205, grip: 1.0, tyre: 1.0, wadeCm: 14, player: true },
+  { name: 'YOU', car: 'STORMCELL 7', num: 7, color: '#19c2ff', skill: 1.035, topKmh: 205, grip: 1.0, tyre: 1.0, wadeCm: 14, player: true },
   { name: 'MARA VOSS', car: 'VOSS VIPER', num: 11, color: '#ff3b30', skill: 1.0, topKmh: 207, grip: 1.0, tyre: 0.98, wadeCm: 12, player: false },
-  { name: 'DARIO KENT', car: 'KENT COMET', num: 23, color: '#ff9500', skill: 0.975, topKmh: 203, grip: 0.99, tyre: 1.02, wadeCm: 13, player: false },
-  { name: 'LENA FALK', car: 'FALK FOX', num: 4, color: '#ffd60a', skill: 0.968, topKmh: 201, grip: 0.98, tyre: 1.05, wadeCm: 15, player: false },
-  { name: 'OTTO BRYN', car: 'BRYN BOLT', num: 31, color: '#30d158', skill: 0.96, topKmh: 199, grip: 0.97, tyre: 1.0, wadeCm: 11, player: false },
-  { name: 'SANA ITO', car: 'ITO ION', num: 17, color: '#ff375f', skill: 0.952, topKmh: 198, grip: 0.97, tyre: 1.08, wadeCm: 16, player: false },
-  { name: 'KASPER DUNE', car: 'DUNE DART', num: 9, color: '#bf5af2', skill: 0.945, topKmh: 196, grip: 0.96, tyre: 1.03, wadeCm: 10, player: false },
-  { name: 'IVY SOLEN', car: 'SOLEN SPARROW', num: 5, color: '#f5f5f0', skill: 0.938, topKmh: 194, grip: 0.95, tyre: 1.1, wadeCm: 17, player: false },
+  { name: 'DARIO KENT', car: 'KENT COMET', num: 23, color: '#ff9500', skill: 0.99, topKmh: 203, grip: 0.99, tyre: 1.02, wadeCm: 13, player: false },
+  { name: 'LENA FALK', car: 'FALK FOX', num: 4, color: '#ffd60a', skill: 0.985, topKmh: 201, grip: 0.98, tyre: 1.05, wadeCm: 15, player: false },
+  { name: 'OTTO BRYN', car: 'BRYN BOLT', num: 31, color: '#30d158', skill: 0.98, topKmh: 199, grip: 0.97, tyre: 1.0, wadeCm: 11, player: false },
+  { name: 'SANA ITO', car: 'ITO ION', num: 17, color: '#ff375f', skill: 0.978, topKmh: 198, grip: 0.97, tyre: 1.08, wadeCm: 16, player: false },
+  { name: 'KASPER DUNE', car: 'DUNE DART', num: 9, color: '#bf5af2', skill: 0.975, topKmh: 196, grip: 0.96, tyre: 1.03, wadeCm: 10, player: false },
+  { name: 'IVY SOLEN', car: 'SOLEN SPARROW', num: 5, color: '#f5f5f0', skill: 0.972, topKmh: 194, grip: 0.95, tyre: 1.1, wadeCm: 17, player: false },
 ];
 
 // The 18-car garage (the 8 grid cars + 10 more). Counted by the cover line.

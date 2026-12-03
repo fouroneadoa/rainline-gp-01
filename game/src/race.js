@@ -6,7 +6,7 @@
 import { buildTrack, sampleAt, nextCorner } from './track.js';
 import { GRID_CARS, makeCar, gearFor } from './car.js';
 import {
-  STEP, gripForLap, rainForLap, autopilot, stepCar, rubberBandFactor,
+  STEP, gripForLap, rainForLap, autopilot, stepCar, rubberBandFactor, leaderBandFactor,
 } from './physics.js';
 
 export const TOTAL_LAPS = 3;
@@ -32,6 +32,9 @@ export class Race {
     // a fight through the field, not a procession from the front.
     this.cars = GRID_CARS.map((def, i) => makeCar(def, i === 0 ? 7 : i - 1));
     this.player = this.cars[0];
+    // The player is a full car-length behind the last row, so the grid reads
+    // P8, not a tie for P7.
+    this.player.s -= 2;
     this.phase = 'lights'; // lights -> racing -> finished
     this.lightT = 0;
     this.lightsOn = 0;
@@ -121,9 +124,15 @@ export class Race {
     const puddles = this.puddles();
     const order = this.positions();
     const playerProg = this.progressOf(this.player);
+    const leaderProg = this.progressOf(order[0]);
     for (const car of this.cars) {
       const gapSeconds = (playerProg - this.progressOf(car)) / Math.max(car.v, 8);
-      const band = car.def.player ? 1.0 : rubberBandFactor(gapSeconds);
+      // Two rubber bands: one to the player, one to the leader — a rival more
+      // than 2 s off the lead gains speed, so the whole field stays within
+      // ~2 s for the whole race instead of stringing out.
+      const gapToLeader = (leaderProg - this.progressOf(car)) / Math.max(car.v, 8);
+      const leaderBand = leaderBandFactor(gapToLeader);
+      const band = car.def.player ? 1.0 : Math.max(rubberBandFactor(gapSeconds), leaderBand);
       const skill = car.def.skill * band;
       // A staged override (the drift scene) drives the player by hand; the
       // physics still does the rest, so the drift is real, not painted on.
@@ -132,12 +141,15 @@ export class Race {
         : autopilot(this.track, car, grip, puddles, skill, dt);
       const beforeLap = car.lap;
       const beforeS = car.s;
-      const evs = stepCar(this.track, car, input, { grip, puddles }, dt);
+      const evs = stepCar(this.track, car, input, { grip, puddles, skill }, dt);
       if (car.def.player) {
         if (evs.includes('aquaplane')) { this.aquaplanes += 1; this.flash = 'AQUAPLANE −38 KM/H'; this.flashT = 1.6; }
-        if (evs.includes('drift')) this.drifts += 1;
-        if (evs.includes('scrape')) this.scrapes += 1;
+        // Counts are events, not steps: a drift counts once, when it starts.
+        if (evs.includes('drift') && !car.prevDrift) this.drifts += 1;
+        if (evs.includes('scrape') && !car.prevScrape) this.scrapes += 1;
       }
+      car.prevDrift = car.drift;
+      car.prevScrape = car.scrape;
       // Lap crossing: the car passed the start line (s wrapped).
       if (beforeS > this.track.length - 60 && car.s < 60 && beforeLap === car.lap) {
         const lapTime = this.raceTime - car.lapStart;

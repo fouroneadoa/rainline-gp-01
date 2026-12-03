@@ -42,13 +42,15 @@ export function cornerSpeedLimit(track, s, grip, tyre) {
 
 // Look ahead and decide whether to brake: scan 220 m forward in 10 m steps; if
 // the speed needed at any point ahead cannot be reached by braking from here,
-// brake now. Returns { brake, targetKmh }.
-export function brakeDecision(track, car, grip) {
+// brake now. skill scales the corner speed the driver dares: 1.02 is a driver
+// who brakes later and carries more speed through the bend. Returns
+// { brake, targetKmh }.
+export function brakeDecision(track, car, grip, skill = 1) {
   const v = car.v;
   let needBrake = false;
   let target = car.def.topKmh / 3.6;
   for (let d = 10; d <= 220; d += 10) {
-    const limit = cornerSpeedLimit(track, car.s + d, grip, car.tyre);
+    const limit = cornerSpeedLimit(track, car.s + d, grip, car.tyre) * skill;
     if (limit < target) target = limit;
     // Can we still slow from v to limit within d metres?
     if (v > limit && (v * v - limit * limit) / (2 * BRAKE_DECEL) >= d - 6) needBrake = true;
@@ -82,7 +84,7 @@ export function racingLineTarget(track, car, puddles, lap) {
 // One autopilot decision for a car: throttle / brake / steer in [-1, 1].
 // skill scales the corner speed the driver dares (1.00 = the limit, less = safer).
 export function autopilot(track, car, grip, puddles, skill, dt) {
-  const decision = brakeDecision(track, car, grip);
+  const decision = brakeDecision(track, car, grip, skill);
   const line = racingLineTarget(track, car, puddles, car.lap);
   const dErr = line - car.d;
   let steer = Math.max(-1, Math.min(1, dErr * 0.35));
@@ -121,12 +123,17 @@ export function stepCar(track, car, input, env, dt) {
     car.v -= 6 * dt;
     events.push('scrape');
   }
-  // Drift: over the corner limit while steering = the tail steps out. The tyre
-  // pays, the speed scrubs, the skid marks stay on the asphalt.
-  const limit = cornerSpeedLimit(track, car.s, env.grip, car.tyre);
+  // Drift: over the corner limit this driver dares while steering = the tail
+  // steps out. The limit a driver dares is the physics limit times their
+  // skill, so a faster driver can carry more speed without the car stepping
+  // out — and a rubber-band boost actually closes a gap instead of burning
+  // itself off in drift.
+  const limit = cornerSpeedLimit(track, car.s, env.grip, car.tyre) * (env.skill || 1);
   car.drift = car.v > limit * 1.04 && Math.abs(input.steer) > 0.25 && car.v > 18;
   if (car.drift) {
-    car.tyre = Math.max(0, car.tyre - 2.4 * dt * car.def.tyre);
+    // Drift wear scales with the car's tyre-life rating: a higher rating is a
+    // longer-lived tyre, so it wears slower (wear divides by the rating).
+    car.tyre = Math.max(0, car.tyre - (2.4 * dt) / car.def.tyre);
     car.v -= 2.6 * dt;
     car.slip = Math.max(-0.5, Math.min(0.5, car.slip + input.steer * dt * 1.4));
     car.spray = 1;
@@ -163,5 +170,14 @@ export function stepCar(track, car, input, env, dt) {
 export function rubberBandFactor(gapSeconds) {
   if (gapSeconds > 2) return 1.04; // behind the player: catch up
   if (gapSeconds < -2) return 0.96; // ahead of the player: ease off
+  return 1.0;
+}
+
+// The leader band: a rival falling off the lead gets a bigger and bigger push
+// the further back it sits, so the tail of the field never strings out.
+export function leaderBandFactor(gapToLeaderSeconds) {
+  if (gapToLeaderSeconds > 6) return 1.2;
+  if (gapToLeaderSeconds > 4) return 1.14;
+  if (gapToLeaderSeconds > 2) return 1.08;
   return 1.0;
 }

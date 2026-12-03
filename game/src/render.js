@@ -5,7 +5,7 @@
 import { sampleAt, TRACK_HALF_WIDTH } from './track.js';
 import { mulberry32 } from './random.js';
 
-const SCALE = 3.0; // pixels per metre at the chase camera
+const SCALE = 3.4; // pixels per metre at the chase camera
 const VIEW_W = 1280;
 const VIEW_H = 720;
 
@@ -263,7 +263,10 @@ function drawCars(ctx, race) {
       ctx.fillRect(-2.5, 0.4, 0.3, 0.5);
     }
     ctx.restore();
-    // Name tag above the car, world space.
+    // Name tag above the car, world space — only for the player and the
+    // leader, so a packed grid does not turn into a pile of overlapping tags.
+    const isLeader = race.positions()[0] === car;
+    if (!car.def.player && !isLeader) continue;
     ctx.save();
     ctx.translate(p.x, p.y);
     ctx.fillStyle = car.def.player ? '#ffffff' : 'rgba(220, 230, 240, 0.85)';

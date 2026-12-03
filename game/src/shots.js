@@ -57,7 +57,7 @@ function stageCover() {
   const race = new Race(SEED);
   driveUntil(
     race,
-    (r) => r.player.lap === 3 && r.player.s > race.track.length * 0.42,
+    (r) => r.player.lap === 3 && r.player.s > race.track.length * 0.05,
     260,
   );
   race.decisionOpen = true;
@@ -96,5 +96,7 @@ export function sceneDebug(race) {
     best: race.bestLap === null ? null : +race.bestLap.toFixed(3),
     drifts: race.drifts,
     aquaplanes: race.aquaplanes,
+    wonBy: race.phase === 'finished' ? +(race.receipt().wonBy ?? 0).toFixed(2) : null,
+    total: race.phase === 'finished' ? +race.receipt().total.toFixed(3) : null,
   };
 }
