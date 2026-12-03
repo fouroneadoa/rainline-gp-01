@@ -3,7 +3,8 @@
 // is a fixed frame of the real game. In live mode it runs the race at 60 Hz
 // with keyboard input, sound and the pit decision on keys 1 and 2.
 
-import { Race, STEP } from './race.js';
+import { Race } from './race.js';
+import { STEP } from './physics.js';
 import { drawWorld } from './render.js';
 import { drawHUD } from './hud.js';
 import { attachInput, readDrivingInput, pressedOnce } from './input.js';

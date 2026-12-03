@@ -28,20 +28,24 @@ function stageGrid() {
 }
 
 // Mid-race drift at the named corner T3 PUDDLE DROP, lap 2: the player arrives
-// on the racing line, then holds full lock for half a second, and the physics
-// does the rest — a real drift, real skid marks, real spray, at a real corner.
+// on the racing line at full speed, then keeps the throttle open and holds
+// full lock into the corner instead of braking — and the physics does the
+// rest: a real drift, real skid marks, real spray, at a real corner.
 function stageDrift() {
   const race = new Race(SEED);
   const t3 = race.track.corners.find((c) => c.name === 'T3 PUDDLE DROP') || race.track.corners[2];
   driveUntil(
     race,
-    (r) => r.player.lap === 2 && Math.abs(r.player.s - t3.s) < 130,
+    (r) => {
+      if (r.player.lap !== 2) return false;
+      const d = (t3.s - r.player.s + race.track.length) % race.track.length;
+      return d > 15 && d < 45;
+    },
     200,
   );
-  // Full lock into the corner for 0.6 s, through the race's own step, so the
-  // drift, the skid marks and the spray all come out of the physics.
+  // Throttle open, full lock, no brake, for 1.5 s into the corner.
   race.playerOverride = { throttle: 1, brake: 0, steer: 1 };
-  for (let i = 0; i < Math.floor(0.6 / STEP); i += 1) race.step(STEP);
+  for (let i = 0; i < Math.floor(1.5 / STEP); i += 1) race.step(STEP);
   race.playerOverride = null;
   return { race, name: 'drift' };
 }

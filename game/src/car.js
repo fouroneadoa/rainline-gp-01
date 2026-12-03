@@ -2,10 +2,11 @@
 // 18-car garage the cover counts. Each car is a different silhouette and colour
 // on track and a different trade-off on paper: top speed, grip, tyre life, wade.
 
-// The 8 cars that race. Skill 1.00 is the fastest; the player sits at 0.985, so
-// MARA VOSS leads and the player has to earn the pass.
+// The 8 cars that race. Skill 1.00 is the limit; the player sits at 1.005 —
+// the driver who brakes latest and lives on the limit — so the race is a
+// comeback from the back of the grid against MARA VOSS on pole.
 export const GRID_CARS = [
-  { name: 'YOU', car: 'STORMCELL 7', num: 7, color: '#19c2ff', skill: 0.985, topKmh: 205, grip: 1.0, tyre: 1.0, wadeCm: 14, player: true },
+  { name: 'YOU', car: 'STORMCELL 7', num: 7, color: '#19c2ff', skill: 1.005, topKmh: 205, grip: 1.0, tyre: 1.0, wadeCm: 14, player: true },
   { name: 'MARA VOSS', car: 'VOSS VIPER', num: 11, color: '#ff3b30', skill: 1.0, topKmh: 207, grip: 1.0, tyre: 0.98, wadeCm: 12, player: false },
   { name: 'DARIO KENT', car: 'KENT COMET', num: 23, color: '#ff9500', skill: 0.975, topKmh: 203, grip: 0.99, tyre: 1.02, wadeCm: 13, player: false },
   { name: 'LENA FALK', car: 'FALK FOX', num: 4, color: '#ffd60a', skill: 0.968, topKmh: 201, grip: 0.98, tyre: 1.05, wadeCm: 15, player: false },

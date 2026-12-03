@@ -28,7 +28,9 @@ export class Race {
   constructor(seed) {
     this.seed = seed;
     this.track = buildTrack();
-    this.cars = GRID_CARS.map((def, i) => makeCar(def, i));
+    // Grid slots: the player starts LAST (slot 7), MARA on pole — the race is
+    // a fight through the field, not a procession from the front.
+    this.cars = GRID_CARS.map((def, i) => makeCar(def, i === 0 ? 7 : i - 1));
     this.player = this.cars[0];
     this.phase = 'lights'; // lights -> racing -> finished
     this.lightT = 0;

@@ -173,7 +173,7 @@ function drawDecisionPanel(ctx, race) {
   panel(ctx, 404, 574, 258, 76, 'rgba(20, 60, 26, 0.9)', 'rgba(90, 220, 130, 0.5)');
   value(ctx, '[1] PIT NOW −8 S', 416, 600, 15, '#7fe0a0');
   label(ctx, 'FRESH TYRES +GRIP · FULL FUEL', 416, 620, 11, '#cfe4f5');
-  label(ctx, 'TYRE 18% → 100% · SPIN RISK 34% → 4%', 416, 638, 11, '#cfe4f5');
+  label(ctx, `TYRE ${Math.round(p.tyre)}% → 100% · SPIN RISK ${p.spinRisk}% → 4%`, 416, 638, 11, '#cfe4f5');
   panel(ctx, 674, 574, 248, 76, 'rgba(70, 22, 16, 0.9)', 'rgba(255, 90, 60, 0.5)');
   value(ctx, '[2] PUSH ON', 686, 600, 15, '#ff8a7a');
   label(ctx, 'KEEP THE LEAD BATTLE', 686, 620, 11, '#cfe4f5');

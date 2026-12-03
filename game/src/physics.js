@@ -136,7 +136,7 @@ export function stepCar(track, car, input, env, dt) {
     car.spray = Math.max(0, car.spray - dt * 2);
   }
   // Base tyre wear + fuel burn: a full race costs most of a set of tyres.
-  car.tyre = Math.max(0, car.tyre - 0.26 * dt);
+  car.tyre = Math.max(0, car.tyre - 0.38 * dt);
   car.fuel = Math.max(0, car.fuel - 0.52 * dt);
   // Puddles: cross one over 140 km/h and it takes 38 km/h off you at once.
   for (const p of env.puddles) {
