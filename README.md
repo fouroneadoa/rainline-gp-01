@@ -15,9 +15,11 @@ make.fun bounty [`best-racing-game-20261202-2000`](https://make.fun/c/best-racin
 
 ## Entry
 
-Night-rain top-down racer on the STORMRING circuit — 2.7 km, 8 named
+Night-rain chase-cam racer on the STORMRING circuit — 2.7 km, 8 named
 corners (T1 DELTA HAIRPIN to T8 LAST CHANCE), heavy rain, 3 laps.
-You start last (P8) against 7 AI rivals on a rubber band; the start
+You drive from behind your own car: the road rushes ahead, the next
+corner is in the frame, and MARA VOSS is right on your bumper. You
+start last (P8) against 7 AI rivals on a rubber band; the start
 lights drop and the race is on.
 
 The twist is the standing water. Grip falls a lap at a time (98% →
@@ -38,13 +40,15 @@ race that actually ran.
 ## Screenshots
 
 Four staged scenes from the real game code (`game/src/shots.js`,
-seed 7), one arc: the grid at the lights, a mid-race drift, the
-lap-3 climax with the player P2, 0.84 s off the lead, and the finish
-receipt.
+seed 7), one arc: the lap-3 chase-cam climax with the player P2,
+0.06 s off MARA VOSS at 206 km/h, the garage with per-car trade-offs,
+a mid-race aquaplane drift, and the finish receipt. The 3D chase view
+is a true pinhole projection of the same track the race simulates
+(`game/src/render3d.js`).
 
-![cover — lap 3, P2 chasing P1](screenshots/1-cover.jpg)
-![grid — start lights](screenshots/2-grid.jpg)
-![drift — mid-race](screenshots/3-drift.jpg)
+![cover — lap 3, P2 chasing MARA](screenshots/1-cover.jpg)
+![garage — pick your car](screenshots/2-garage.jpg)
+![drift — aquaplaning at T3](screenshots/3-drift.jpg)
 ![finish — receipt](screenshots/4-finish.jpg)
 
 ## Run

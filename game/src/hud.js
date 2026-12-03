@@ -52,7 +52,10 @@ export function drawHUD(ctx, race, scene) {
   drawTopStrip(ctx, race, pos);
   drawVerifyStrip(ctx, race);
   if (scene.name === 'cover') drawTwistBanner(ctx, race);
-  drawMinimapBox(ctx, race, scene.name === 'cover' ? 172 : 72);
+  if (scene.name === 'drift') drawDriftHeadline(ctx, race);
+  // The minimap sits below the headline bars when a scene has one (cover
+  // twist banner, drift headline — both end at y=162); otherwise at the top.
+  drawMinimapBox(ctx, race, (scene.name === 'cover' || scene.name === 'drift') ? 172 : 72);
   drawClocks(ctx, race);
   drawCornerTelemetry(ctx, race, nc);
   drawStandings(ctx, race, order, pos);
@@ -88,6 +91,18 @@ function drawTwistBanner(ctx, race) {
   panel(ctx, 14, 132, 760, 30, 'rgba(8, 40, 16, 0.85)', 'rgba(90, 220, 130, 0.5)');
   value(ctx, 'BRAKED EARLY +24 GRIP', 26, 153, 17, '#7fe0a0');
   label(ctx, 'BRAKE EARLY TO SAVE TYRES · SPEND GRIP TO PASS · THE RAIN TAKES THE LINE EACH LAP', 300, 153, 10, '#9fd8ae');
+}
+
+function drawDriftHeadline(ctx, race) {
+  // The struggling run: the headline says WHY the car is sliding and what
+  // fixes it — the reason and the fix, both live numbers, in the frame.
+  const p = race.player;
+  panel(ctx, 14, 70, 760, 56, 'rgba(60, 10, 10, 0.85)', 'rgba(255, 90, 60, 0.5)');
+  value(ctx, 'AQUAPLANE AT T3 — THE WATER TOOK 38 KM/H', 26, 98, 22, '#ffb020');
+  label(ctx, `SLIDING ON STANDING WATER · AQUAPLANED ×${race.aquaplanes} · SPIN RISK ${p.spinRisk}%`, 26, 118, 10, '#ffc46b');
+  panel(ctx, 14, 132, 760, 30, 'rgba(8, 40, 16, 0.85)', 'rgba(90, 220, 130, 0.5)');
+  value(ctx, 'BRAKE EARLY · STAY OFF THE WATER', 26, 153, 17, '#7fe0a0');
+  label(ctx, 'HIT A PUDDLE OVER 140 KM/H AND IT TAKES 38 KM/H', 350, 153, 10, '#9fd8ae');
 }
 
 function drawMinimapBox(ctx, race, y) {
@@ -169,18 +184,19 @@ function drawNextCornerBar(ctx, race, nc) {
 }
 
 function drawDecisionPanel(ctx, race) {
+  // v2: the pit call lives on the RIGHT, under the corner telemetry — the
+  // bottom centre belongs to the player's car in the chase camera, so the
+  // decision no longer sits on top of it. Two stacked options, same prices.
   const p = race.player;
-  panel(ctx, 388, 520, 548, 150, 'rgba(40, 26, 4, 0.92)', 'rgba(255, 176, 32, 0.6)');
-  value(ctx, 'PIT CALL — DECIDE NOW', 404, 546, 16, '#ffb020');
-  label(ctx, `UNDECIDED · PIT WINDOW CLOSES IN ${Math.ceil(race.pitWindow)} S`, 404, 564, 11, '#ffd60a');
-  panel(ctx, 404, 574, 258, 76, 'rgba(20, 60, 26, 0.9)', 'rgba(90, 220, 130, 0.5)');
-  value(ctx, '[1] PIT NOW −8 S', 416, 600, 15, '#7fe0a0');
-  label(ctx, 'FRESH TYRES +GRIP · FULL FUEL', 416, 620, 11, '#cfe4f5');
-  label(ctx, `TYRE ${Math.round(p.tyre)}% → 100% · SPIN RISK ${p.spinRisk}% → 4%`, 416, 638, 11, '#cfe4f5');
-  panel(ctx, 674, 574, 248, 76, 'rgba(70, 22, 16, 0.9)', 'rgba(255, 90, 60, 0.5)');
-  value(ctx, '[2] PUSH ON', 686, 600, 15, '#ff8a7a');
-  label(ctx, 'KEEP THE LEAD BATTLE', 686, 620, 11, '#cfe4f5');
-  label(ctx, `WORN TYRES · SPIN RISK ${p.spinRisk}% · NO STOP`, 686, 638, 11, '#cfe4f5');
+  panel(ctx, 950, 314, 316, 164, 'rgba(40, 26, 4, 0.92)', 'rgba(255, 176, 32, 0.6)');
+  value(ctx, 'PIT CALL — DECIDE NOW', 964, 338, 15, '#ffb020');
+  label(ctx, `UNDECIDED · PIT WINDOW CLOSES IN ${Math.ceil(race.pitWindow)} S`, 964, 356, 11, '#ffd60a');
+  panel(ctx, 964, 366, 288, 48, 'rgba(20, 60, 26, 0.9)', 'rgba(90, 220, 130, 0.5)');
+  value(ctx, '[1] PIT NOW −8 S', 974, 384, 14, '#7fe0a0');
+  label(ctx, `FRESH TYRES +GRIP · FULL FUEL · RISK ${p.spinRisk}% → 4%`, 974, 402, 10, '#cfe4f5');
+  panel(ctx, 964, 420, 288, 48, 'rgba(70, 22, 16, 0.9)', 'rgba(255, 90, 60, 0.5)');
+  value(ctx, '[2] PUSH ON', 974, 438, 14, '#ff8a7a');
+  label(ctx, `WORN TYRES · SPIN RISK ${p.spinRisk}% · NO STOP`, 974, 456, 10, '#cfe4f5');
 }
 
 function drawFlash(ctx, race) {

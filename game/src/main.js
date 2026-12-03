@@ -5,7 +5,7 @@
 
 import { Race } from './race.js';
 import { STEP } from './physics.js';
-import { drawWorld } from './render.js';
+import { drawWorld, drawGarage } from './render3d.js';
 import { drawHUD } from './hud.js';
 import { attachInput, readDrivingInput, pressedOnce } from './input.js';
 import { startAudio, updateAudio, toggleMute } from './audio.js';
@@ -20,7 +20,11 @@ const debug = params.get('debug') === '1';
 let frame = 0;
 
 function render(race, scene) {
-  drawWorld(ctx, race, frame);
+  if (scene.name === 'garage') {
+    drawGarage(ctx, race);
+    return;
+  }
+  drawWorld(ctx, race, frame, scene.name === 'cover' ? { rivalLat: 2.0 } : null);
   drawHUD(ctx, race, scene);
 }
 

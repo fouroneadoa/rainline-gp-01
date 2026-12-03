@@ -1,8 +1,10 @@
-// The four screenshot scenes of RAINLINE GP, one arc: grid, mid-race drift,
-// late-climax cover, finish receipt. Each scene plays the real rules forward
-// from a fresh race with the fixed seed, steered by the same autopilot that
-// drives the live game — so every frame is what a short game really looks like
-// and the same seed always gives the same frame. No editing, no compositing.
+// The four screenshot scenes of RAINLINE GP v2, one arc: late-climax cover in
+// the chase camera, the garage with per-car trade-offs, the mid-race drift
+// (the struggling run), and the finish receipt. Each scene plays the real
+// rules forward from a fresh race with the fixed seed, steered by the same
+// autopilot that drives the live game — so every frame is what a short game
+// really looks like and the same seed always gives the same frame. No editing,
+// no compositing.
 
 import { Race, SEED, formatTime } from './race.js';
 import { STEP } from './physics.js';
@@ -50,14 +52,19 @@ function stageDrift() {
   return { race, name: 'drift' };
 }
 
-// The cover: the late climax. Lap 3, the player second, 0.84 s off the lead,
-// tyres worn, fuel low, rain at its worst, the pit decision still open and a
-// puddle growing on the next lap. The decision is undecided on purpose.
+// The cover: the late climax. Lap 3, the player second, ~0.05 s off MARA's
+// bumper — staged at s≈432, the widest the gap gets while P2 (0.00-0.06 s
+// all lap, the overtake comes at s≈620) — tyres worn, fuel low, rain at its
+// worst, the pit decision still open. The decision is undecided on purpose.
+// (A puddle 120-220 m ahead while P2 does NOT exist in lap 3 — the player
+// takes the lead at s≈620, the first puddle is at s=837 — so the cover is
+// the rival, not the water: MARA fills the frame ahead and to the side, her
+// spray is the twist in the world.)
 function stageCover() {
   const race = new Race(SEED);
   driveUntil(
     race,
-    (r) => r.player.lap === 3 && r.player.s > race.track.length * 0.05,
+    (r) => r.player.lap === 3 && r.player.s > race.track.length * 0.16,
     260,
   );
   race.decisionOpen = true;
@@ -72,7 +79,15 @@ function stageFinish() {
   return { race, name: 'finish' };
 }
 
+// The garage: the car picker, before the lights. A fresh race, unstepped —
+// the garage screen draws the defs the race simulates.
+function stageGarage() {
+  const race = new Race(SEED);
+  return { race, name: 'garage' };
+}
+
 export function stageShot(name) {
+  if (name === 'garage') return stageGarage();
   if (name === 'grid') return stageGrid();
   if (name === 'drift') return stageDrift();
   if (name === 'finish') return stageFinish();
